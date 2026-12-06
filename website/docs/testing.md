@@ -57,7 +57,9 @@ clock = 60_000; // the cooloff has elapsed — no sleeping in tests
 - **Gated real-server round-trips.** With `LOCKOUT_POSTGRES_URL` /
   `LOCKOUT_MYSQL_URL` set (CI provisions services; locally
   `npm run infra:up && npm run test:full`), the same store contract runs
-  against live Postgres and MySQL.
+  against live Postgres and MySQL. Without them the round-trips skip; in CI
+  a skip fails the job, because CI runs them through a strict runner that
+  requires every gated test to run.
 - **Both ends of the NestJS peer range.** The default install and lockfile
   stay on NestJS 11. A dedicated CI leg installs `@nestjs/*@^12` on top of that
   lockfile (`--no-save`, in every workspace), proves from inside every

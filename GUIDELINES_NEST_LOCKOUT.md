@@ -222,6 +222,17 @@ because the neutral core is the whole cross-framework story.
   atomic increment, plus a **bare-Express neutrality acceptance test** proving
   the core has zero framework coupling. Real Postgres + MySQL round-trips are
   gated behind `LOCKOUT_POSTGRES_URL` / `LOCKOUT_MYSQL_URL`.
+- **A gated spec that skips in CI is a failure, not a pass.** The gated store
+  specs skip when their variable is unset, so `npm test`, forks and laptops
+  without Docker stay green. CI must never run them through `npm run
+  test:integration`, which reports a run where every suite skipped as green:
+  the `store-integration` job runs `npm run test:integration:strict`
+  (`scripts/run-integration-strict.mjs`), which reads a TAP copy of the run and
+  fails on zero tests or on any skipped or todo test or suite, naming them, and
+  `test:full` does the same locally. Every job that provides a database sets
+  both `LOCKOUT_POSTGRES_URL` and `LOCKOUT_MYSQL_URL` on the step that runs the
+  strict runner; a new gated spec, or a new variable that gates one, goes into
+  that job and that step in the same PR.
 - NestJS naming + DI conventions in the adapter; tokens via `Symbol.for`.
 
 ### 5. Security Review Requirements (MANDATORY)
@@ -363,11 +374,13 @@ box. **CI never runs mutation testing** — it is an on-demand, local-only gate.
   stack coexists with other nest-native repos). Needs Docker.
 - `npm run test:full` — the hermetic suite plus the gated store round-trips
   against those containers (`LOCKOUT_POSTGRES_URL` / `LOCKOUT_MYSQL_URL` are set
-  inline to the compose URLs).
+  inline to the compose URLs), through the strict runner, so it fails if any
+  gated spec skipped.
 - `npm run infra:down` — removes the containers and their volumes.
 - Using your own databases instead: export `LOCKOUT_POSTGRES_URL` /
   `LOCKOUT_MYSQL_URL` and run `npm run test:integration` — the specs gate purely
-  on the env vars.
+  on the env vars, and skip without them. With both set,
+  `npm run test:integration:strict` is what CI runs: it fails on any skip.
 
 **AI agents working on this repo**: when Docker is available, run
 `npm run infra:up && npm run test:full` before opening a PR that touches package
