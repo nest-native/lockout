@@ -9,6 +9,10 @@ release is useful for users.
 
 ## Unreleased
 
+- **Docs: the introduction no longer states a version.** It said both packages
+  were published at 0.1.0 while npm had 0.4.0; it now links both packages on
+  npm with dynamic version badges, as the READMEs do, so it cannot go stale.
+
 - **Dependency advisories, published package unchanged.** The `qs` override in
   the dev tree moves to `^6.16.1` and resolves 6.17.1. In `website/`: `qs`
   6.16.2, `joi` 17.13.9 and `follow-redirects` 1.16.2 within their ranges.
