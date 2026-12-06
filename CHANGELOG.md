@@ -12,6 +12,14 @@ release is useful for users.
 - **Docs: the introduction no longer states a version.** It said both packages
   were published at 0.1.0 while npm had 0.4.0; it now links both packages on
   npm with dynamic version badges, as the READMEs do, so it cannot go stale.
+- **CI: the real-backend job fails when a gated spec skips.** The Postgres and
+  MySQL store round-trips skip themselves without `LOCKOUT_POSTGRES_URL` /
+  `LOCKOUT_MYSQL_URL`, and `store-integration` passed even when every suite
+  skipped. It now runs `npm run test:integration:strict`
+  (`scripts/run-integration-strict.mjs`), which fails on any skipped or todo
+  test or suite and on an empty run, and names what did not run; `test:full`
+  uses it too. `npm test` and `npm run test:integration` still skip without a
+  database. No package change.
 
 - **Dependency advisories, published package unchanged.** The `qs` override in
   the dev tree moves to `^6.16.1` and resolves 6.17.1. In `website/`: `qs`

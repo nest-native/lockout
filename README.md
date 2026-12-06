@@ -110,7 +110,8 @@ Two **optional, local-only** layers sit on top (forks work without Docker):
 
 - **Full mode** — `npm run infra:up && npm run test:full` runs the gated
   Drizzle-store round-trips against disposable Postgres + MySQL containers
-  (`compose.yaml`); `npm run infra:down` cleans up.
+  (`compose.yaml`), and fails if any of them skipped; `npm run infra:down`
+  cleans up.
 - **Mutation testing** — `npm run test:mutation` (incremental Stryker run).
   Scope with `STRYKER_MUTATE`; never runs in CI.
 
