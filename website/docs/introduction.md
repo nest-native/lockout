@@ -10,9 +10,13 @@ failed-attempt tracking, failure limits, tiered cooloff, reset-on-success, a
 whitelist predicate, and a `Retry-After` hint — with a pluggable store.
 
 :::info Released
-`@authlock/core` and `@nest-native/lockout` are published at **0.1.0**. This is
-a community project in the [nest-native](https://github.com/nest-native) family
-and is **not** affiliated with the NestJS core team or the django-axes project.
+[![@authlock/core on npm](https://img.shields.io/npm/v/@authlock/core.svg?label=%40authlock%2Fcore)](https://www.npmjs.com/package/@authlock/core)
+[![@nest-native/lockout on npm](https://img.shields.io/npm/v/@nest-native/lockout.svg?label=%40nest-native%2Flockout)](https://www.npmjs.com/package/@nest-native/lockout)
+
+`@authlock/core` and `@nest-native/lockout` are published on npm; the badges
+above show each package's current version. This is a community project in the
+[nest-native](https://github.com/nest-native) family and is **not** affiliated
+with the NestJS core team or the django-axes project.
 :::
 
 ## The problem it solves

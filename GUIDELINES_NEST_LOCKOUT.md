@@ -317,9 +317,11 @@ because the neutral core is the whole cross-framework story.
   `packages/<pkg>/package.json`. Prefer **dynamic** badges
   (`img.shields.io/npm/v/<pkg>`) to hardcoded `img.shields.io/badge/version-…`
   or `badge/status-…` ones. This repo carries **no** package-version literal
-  — both package READMEs use the dynamic npm badge — so no readme-version
-  check is wired here; introduce one and you must add the check in the same
-  change. The compatibility tables (root README, support policy), the adapter
+  — both package READMEs and the docs site's introduction use the dynamic npm
+  badge — so no readme-version check is wired here; introduce one and you must
+  add the check in the same change. (The introduction once said both packages
+  were "published at **0.1.0**" and still said so at 0.4.0, because nothing
+  checked the docs site.) The compatibility tables (root README, support policy), the adapter
   README, and the support line in §1 do state the Node floor and the peer
   ranges as literals, and `release:check:compat-tables`
   (`scripts/check-compat-tables.mjs`) pins every one of them to `engines.node`
