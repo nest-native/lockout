@@ -65,14 +65,13 @@ is CommonJS, so it (and the NestJS sample) loads 12 through Node's
 `require(esm)`, which is behind a flag before Node.js 22.12.0 — the 12 end of
 the range needs Node.js `>=22.12`. `engines` stays `>=22` because the 10 and
 11 ends do not need more; Node 22.0–22.11 satisfies it and still cannot load
-NestJS 12. CI's NestJS 12 leg runs on a current 22.x.
+NestJS 12. CI runs NestJS 12 on a current 22.x.
 
-Each NestJS major in that range is exercised in CI, not just declared: 10 and
-11 typecheck the adapter, and 12 gets the full run (typecheck, both suites,
-samples) on an install that provably resolves every `@nestjs/*` package it
-installs at 12, from the root `node_modules`, inside every workspace. The
-devDependencies and the lockfile stay on 11.x on purpose, so both ends of the
-range are tested claims.
+Each NestJS major in that range is exercised in CI, not just declared: the
+devDependencies and the lockfile are on 12.x, and 10 and 11 get the full run too
+(typecheck, both suites, samples) on installs that provably resolve every
+`@nestjs/*` package at the leg's version, from the root `node_modules`, inside
+every workspace.
 
 ## Honest by design: NestJS has no login-failure signal
 
@@ -90,10 +89,10 @@ with `c8` enforced at **100%** on the core (statements, branches, functions,
 lines), cognitive-complexity enforcement (Biome, threshold `15`) on the core,
 tarball validation, sample version sync, compatibility-table sync, a
 supply-chain audit of the published surface, the docs build, and the samples —
-plus, in CI, a NestJS compatibility matrix that installs every end of the
-adapter's peer range on top of the 11.x lockfile (`--no-save`, every
-workspace) — `10.3.2` and `11.0.0` pinned exactly, with the reasons next to the
-pins, and `^12` — proves every workspace resolves exactly that and every peer
+plus, in CI, a NestJS compatibility matrix that installs the older
+majors of the adapter's peer range on top of the 12.x lockfile (`--no-save`,
+every workspace) — `10.3.2` and `11.0.0` pinned exactly, with the reasons next to
+the pins, and the newest `^11` — proves every workspace resolves exactly that and every peer
 range in the NestJS ecosystem is satisfied, and re-runs the adapter typecheck,
 both suites, and the samples, so every end of the range is a tested claim:
 

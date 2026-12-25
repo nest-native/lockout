@@ -59,9 +59,8 @@ because the neutral core is the whole cross-framework story.
   the Drizzle store targets Drizzle `0.44` / `0.45`.
 - **Peer majors are widened, never swapped.** When a peer ships a new major,
   the published `peerDependencies` range widens to include it, the
-  devDependency (and therefore the lockfile every default CI job installs)
-  stays on the older major so the default suite keeps testing that end, and a
-  dedicated CI leg installs the newer major with `--no-save` and runs the
+  devDependency (and therefore the lockfile every default CI job installs) tests
+  one end, and dedicated CI legs install the others with `--no-save` and run the
   suites and the samples. Both ends of the range are then tested claims. A
   Dependabot PR that moves the devDependency to the new major is not how a
   major gets adopted — see the version-compatibility rule in §3.
@@ -105,14 +104,14 @@ because the neutral core is the whole cross-framework story.
 - **Version compatibility:** the adapter builds ONLY on stable Nest primitives
   (`CanActivate`, `DynamicModule`, `HttpException`) so the same code runs on
   NestJS 10, 11, and 12. The `nestjs-compat` CI matrix is what makes that a
-  tested claim at every end of the range: one entry per end installs it on
-  top of the 11.x lockfile (`npm install --no-save --workspaces
+  tested claim at every end of the range: the default install is on 12, and
+  each entry installs one older version on top of the 12.x lockfile (`npm install --no-save --workspaces
   --include-workspace-root` — the adapter workspace and the NestJS sample
-  declare `@nestjs/*` at `^11` themselves, so a root-only install would leave
-  each of them a nested 11), proves the tree, then runs the adapter
+  declare `@nestjs/*` at `^12` themselves, so a root-only install would leave
+  each of them a nested 12), proves the tree, then runs the adapter
   typecheck, both suites, and the sample matrix. The `10 floor` entry pins
   `10.3.2`, the `11 floor` entry `11.0.0`, exactly, with the reasons next to
-  the pins; the `12` entry floats on `^12.0.0`. A floor is an install-graph
+  the pins; the `11 latest` entry floats on `^11.0.0`. A floor is an install-graph
   fact, not a source fact: nothing the adapter uses was added by a later
   10.x or 11.x, but `@nestjs/common` 10.0.0–10.3.1 peer on `reflect-metadata
   ^0.1.12` and this repo pins `^0.2.2`, so 10.3.2 — the first 10.x whose peer
@@ -125,8 +124,7 @@ because the neutral core is the whole cross-framework story.
   the informational 12-alpha canary once 12 went stable (2026-08-27). Before
   a leg tests anything, `scripts/check-nestjs-resolution.mjs <spec>` proves
   the tree is the one it claims: it requires the *exact* pinned version from
-  inside every workspace (a downgrade that silently no-ops leaves the
-  lockfile's 11.x in place, and "still 11" passes a major check), fails on
+  inside every workspace (a downgrade that silently no-ops leaves the lockfile's version in place), fails on
   nested copies, and checks every peer range in the NestJS ecosystem — every
   installed package at any depth that is `@nestjs/*` or peers on one, the
   adapter's own published range included — against the tree the suite will
@@ -138,9 +136,8 @@ because the neutral core is the whole cross-framework story.
   either, because npm also prints it for transitional states that end
   coherent. Never hide a conflict with `--legacy-peer-deps` — a leg that
   needs it is reporting an unsupported combination, not a flaky install (the
-  old 10/11 lane in a sibling repo did exactly that, and tested nothing). The
-  `@nestjs/*` devDependencies stay on
-  11.x deliberately (§1), and Dependabot cannot deliver a NestJS major: the
+  old 10/11 lane in a sibling repo did exactly that, and tested nothing). Dependabot cannot
+  deliver a NestJS major by itself: the
   `@nestjs/*` packages peer on each other, so one-package-per-PR bumps fail
   `npm ci` with ERESOLVE before a single test runs (NestJS 12 opened fifteen
   such PRs across the org). The peer group in `.github/dependabot.yml`
@@ -158,9 +155,9 @@ because the neutral core is the whole cross-framework story.
   import comes from the `@nestjs/common` / `@nestjs/core` roots — and that is
   the intended state: the stable-primitives rule above already forbids
   reaching into internals. If a deep import ever becomes unavoidable it must
-  name a file, and the `nestjs-compat` matrix's `12` leg is the enforcement
-  here: a directory import fails its typecheck and suites on 12, which the
-  11.x install would never notice. Do not reach for
+  name a file, and the default install, on 12, is the enforcement here: a
+  directory import fails the typecheck and suites there, which an 11.x install would
+  never notice. Do not reach for
   `@nestjs/common/interfaces/controllers/controller.interface` as a workaround
   — still an internal path, and 12 defines that type as plain `object` anyway.
 - **The Node floor stays `>=22`; NestJS 12 needs `>=22.12` of it.** The adapter
@@ -175,17 +172,16 @@ because the neutral core is the whole cross-framework story.
   it. Raising `engines` to `>=22.12` would be a floor change for NestJS 10
   and 11 users and is a separate decision, not part of widening the peer
   range.
-- **The default major flips on a trigger, not per PR.** The devDependencies
-  and the lockfile move from 11 to 12 when either NestJS 12 exceeds 50% of
-  `@nestjs/core`'s weekly downloads or NestJS 11 stops receiving patches,
-  whichever comes first. Read the split from
-  `https://api.npmjs.org/versions/@nestjs%2Fcore/last-week` (on 2026-09-12:
-  11 at 71%, 10 at 19%, 12 at 5%). NestJS has no LTS; the previous major has
-  received patches for roughly a year after the next one shipped. Flipping
-  means the `12` matrix entry becomes the default install, the `10 floor` and
-  `11 floor` entries stay, and the standing grouped dependabot PR for the peer
-  set is merged. Until then that PR stays open as the signal that the upgrade
-  is one merge away — a green run is not a reason to merge it.
+- **The default install is on NestJS 12 since 2026-12-24.** The devDependencies
+  and the lockfile moved from 11 to 12 together, with the grouped Dependabot
+  update for the peer set. The published range did not change: NestJS 11 stays in
+  it for as long as NestJS patches 11, and the `nestjs-compat` matrix tests
+  `10 floor`, `11 floor` and `11 latest` (`^11.0.0`) on every run. On that date 11 had 54% of
+  `@nestjs/core`'s weekly downloads and 12 had 30%
+  (`https://api.npmjs.org/versions/@nestjs%2Fcore/last-week`), so a red 11 leg
+  blocks a release like any other job. The next major follows the same order:
+  widen the published range, test the new end in a leg of its own, and move the
+  default install later, as a separate decision.
 - **Dual CommonJS/ESM publishing is a dated non-goal; revisit in 2027.**
   Every community NestJS library that supports 12 today (nestjs-cls,
   nestjs-pino, the OpenTelemetry and throttler packages) publishes CommonJS
@@ -281,7 +277,14 @@ because the neutral core is the whole cross-framework story.
   except webpack's runtime chunk are byte-identical, and with
   `future.faster.ssgWorkerThreads` switched on (it is off here, so Docusaurus
   never loads `tinypool`) the site builds through a `tinypool` 2 worker pool.
-  Drop both overrides once Docusaurus moves to those majors. The root
+  Drop the overrides once Docusaurus moves to
+  those majors.
+  In 2026-12 `domutils` (fixed in 4.1.0) and `parse5` (fixed in 8.1.1) joined
+  them the same way: cheerio, css-select, htmlparser2 and renderkid ask for
+  `domutils` 2 or 3, and `parse5` 7. With both overridden, and
+  `postcss-selector-parser` at 7.2.1, the built site is byte-identical file by
+  file (nest-native/kafka, 2026-12-24).
+  The root
   `package.json` overrides `glob` to `^14.0.3` and `minimatch` to `^11.0.1`
   (GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249) the same way: c8 12's
   `test-exclude` 8 still asks for `glob` ^13 and `minimatch` ^10, and

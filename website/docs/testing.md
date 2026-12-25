@@ -60,11 +60,10 @@ clock = 60_000; // the cooloff has elapsed — no sleeping in tests
   against live Postgres and MySQL. Without them the round-trips skip; in CI
   a skip fails the job, because CI runs them through a strict runner that
   requires every gated test to run.
-- **Both ends of the NestJS peer range.** The default install and lockfile
-  stay on NestJS 11. A dedicated CI leg installs `@nestjs/*@^12` on top of that
-  lockfile (`--no-save`, in every workspace), proves from inside every
-  workspace that each `@nestjs/*` package it installed resolved to 12 from the
-  root `node_modules`, then re-runs the adapter typecheck, both suites, and
-  the samples; a 10/11 matrix typechecks the adapter for backward
-  compatibility. Supporting a major means testing it, not declaring it — see
+- **Every NestJS major in the peer range.** The default install and lockfile
+  are on NestJS 12. A CI matrix installs NestJS 10 and 11 on top of that lockfile
+  (`--no-save`, in every workspace), proves from inside every workspace that each
+  `@nestjs/*` package it installed resolved to that version from the root
+  `node_modules`, then re-runs the adapter typecheck, both suites, and the
+  samples. Supporting a major means testing it, not declaring it — see
   the [support policy](./support-policy.md).
